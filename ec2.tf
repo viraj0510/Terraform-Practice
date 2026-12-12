@@ -1,6 +1,9 @@
 resource "aws_key_pair" "my_key" {
-    key_name = "terraform-key-ec2"
+    key_name = "${var.env}-terraform-key-ec2"
     public_key = file("terraform-key-ec2.pub")
+    tags = {
+        Environment = var.env 
+    }
 }
 
 # VPC & security group
@@ -10,7 +13,7 @@ resource aws_default_vpc default {
 }
 
 resource "aws_security_group" "my_security_group" {
-    name = "automate-sg"
+    name = "${var.env}-automate-sg"
     description = "Allow SSH and HTTP inbound traffic"
     vpc_id = aws_default_vpc.default.id 
 
@@ -48,7 +51,8 @@ resource "aws_security_group" "my_security_group" {
 
 
     tags = {
-        Name = "automate-sg"
+        Name = "${var.env}-automate-sg"
+        Environment = var.env
     }
 
 }
@@ -59,11 +63,10 @@ resource "aws_instance" "my_ec2_instance" {
     for_each = tomap({
         terraform-ec2-instance = "t3.small"
         terraform-ec2-instance-2 = "t3.micro"
-        #   terraform-ec2-instance-3 = "t8i.small"
+        # terraform-ec2-instance-3 = "t8i.small"
     })
 
     depends_on = [aws_security_group.my_security_group, aws_key_pair.my_key]
-
 
     key_name = aws_key_pair.my_key.key_name
     security_groups = [ aws_security_group.my_security_group.name]
