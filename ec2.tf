@@ -59,7 +59,7 @@ resource "aws_instance" "my_ec2_instance" {
     for_each = tomap({
         terraform-ec2-instance = "t3.small"
         terraform-ec2-instance-2 = "t3.micro"
-        terraform-ec2-instance-3 = "t8i.small"
+        #   terraform-ec2-instance-3 = "t8i.small"
     })
 
     depends_on = [aws_security_group.my_security_group, aws_key_pair.my_key]
